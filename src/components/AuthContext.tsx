@@ -1,13 +1,34 @@
-import { createContext, useState } from "react";
+import { createContext, useState, ReactNode } from "react";
+import { z } from "zod";
 
-export const AuthContext = createContext();
+const TokenSchema = z.string().min(1);
 
-export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(localStorage.getItem("token"));
+type AuthContextType = {
+  token: string | null;
+  login: (token: string) => void;
+  logout: () => void;
+};
 
-  const login = (token) => {
-    localStorage.setItem("token", token);
-    setToken(token);
+export const AuthContext = createContext<AuthContextType | null>(null);
+
+type AuthProviderProps = {
+  children: ReactNode;
+};
+
+export const AuthProvider = ({ children }: AuthProviderProps) => {
+  const [token, setToken] = useState<string | null>(
+    localStorage.getItem("token")
+  );
+
+  const login = (token: string) => {
+    const parsed = TokenSchema.safeParse(token);
+    if (!parsed.success) {
+      console.error("Invalid token:", parsed.error);
+      return;
+    }
+
+    localStorage.setItem("token", parsed.data);
+    setToken(parsed.data);
   };
 
   const logout = () => {

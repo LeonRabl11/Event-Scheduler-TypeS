@@ -1,53 +1,52 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router";
+import { AuthContext } from "../components/AuthContext";
 
-function Register() {
-  const [name, setName] = useState("");
+function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(null);
-  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e) => {
+  const navigate = useNavigate();
+  const auth = useContext(AuthContext);
+
+  if (!auth) {
+    throw new Error("AuthContext not found");
+  }
+
+  const { login } = auth;
+
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
     try {
-      const res = await fetch("http://localhost:3001/api/users", {
+      const res = await fetch("http://localhost:3001/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ email, password }),
       });
 
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error);
-      }
+      if (!res.ok) throw new Error("Login failed");
 
-      navigate("/login");
-    } catch (err) {
-      setError(err.message);
+      const data: { token: string } = await res.json();
+      login(data.token);
+      localStorage.setItem("token", data.token);
+      navigate("/");
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
     }
   };
 
   return (
     <div className="p-6 max-w-md mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Register</h1>
+      <h1 className="text-2xl font-bold mb-4">Login</h1>
       {error && <p className="text-red-500 mb-2">{error}</p>}
       <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full border p-2 rounded"
-          required
-        />
         <input
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full border p-2 rounded"
-          required
         />
         <input
           type="password"
@@ -55,17 +54,16 @@ function Register() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="w-full border p-2 rounded"
-          required
         />
         <button
           type="submit"
-          className="bg-green-500 text-white px-4 py-2 rounded"
+          className="bg-blue-500 text-white px-4 py-2 rounded"
         >
-          Registrati
+          Login
         </button>
       </form>
     </div>
   );
 }
 
-export default Register;
+export default Login;

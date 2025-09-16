@@ -6,8 +6,9 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "jsx": "react-jsx"
   },
-  "include": ["src"],
+  "include": ["src", "src/events-api"],
   "exclude": ["node_modules", "dist", "vite.config.ts"]
 }
