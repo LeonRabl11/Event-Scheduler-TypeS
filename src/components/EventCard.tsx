@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { EventProps } from "../typs";
 
 const eventImages = [
   "/assets/event1.jpg",
@@ -8,7 +9,11 @@ const eventImages = [
   "/assets/event5.jpg"
 ];
 
-const EventCard = ({event}) => {
+type EventCardProps = {
+  event: EventProps;
+}
+
+const EventCard = ({event}: EventCardProps) => {
     const navigate = useNavigate();
     
     const handleClick = () => {
