@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router";
 import { useEffect, useState } from "react";
+import { EventProps } from "../typs";
 
 const eventImages = [
   "/assets/event1.jpg",
@@ -10,16 +11,16 @@ const eventImages = [
 ];
 
 const EventDetail = () => {
-    const {id} = useParams();
+    const {id} = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const [event, setEvent] = useState(null);
-    const [loading, setLoading] = useState(true)
+    const [event, setEvent] = useState<EventProps | null>(null);
+    const [loading, setLoading] = useState<boolean>(true)
 
     useEffect(() => {
         const fetchEvent = async () => {
             try {
                 const data = await fetch(`http://localhost:3001/api/events/${id}`);
-                const json = await data.json();
+                const json: EventProps = await data.json();
                 //for wrong url 404 error page
                 if (!json) {
                   navigate("/404");
