@@ -1,16 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, ChangeEvent, FormEvent } from "react";
+
+interface EventForm {
+  title: string;
+  description: string;
+  date: string;
+  location: string;
+}
 
 const CreateEvent = () => {
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<EventForm>({
     title: "",
     description: "",
     date: "",
     location: "",
   });
 
-  const [token, setToken] = useState(null);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [token, setToken] = useState<string | null>(null);
+  const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
 
   useEffect(() => {
     // retrieving token from localStorage
@@ -20,12 +27,14 @@ const CreateEvent = () => {
     }
   }, []);
 
-  const handleChange = (e) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     console.log("Form submitted:", form);
     setError("");
@@ -65,9 +74,13 @@ const CreateEvent = () => {
       }
 
       setSuccess("Event created successfully!");
-      setForm({ title: "", description: "", date: "", location: ""});
-    } catch (err) {
-      setError(err.message || "Something went wrong.");
+      setForm({ title: "", description: "", date: "", location: "" });
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Something went wrong.");
+      }
     }
   };
 
